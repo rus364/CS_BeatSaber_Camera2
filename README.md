@@ -1,3 +1,6 @@
+> [!NOTE]
+> **Beat Saber PC 1.47.0 compatibility** is available on the [compat/bs-1.47.0 branch](https://github.com/rus364/CS_BeatSaber_Camera2/tree/compat/bs-1.47.0) of this fork. This port targets the PC rendering pipeline. Camera output still needs verification in VR.
+
 # Camera2
 
 [Camera Plus](https://github.com/Snow1226/CameraPlus) rewritten from scratch with focus on a cleaner, more optimized code base
