@@ -1,4 +1,4 @@
-﻿using IPA.Utilities;
+using IPA.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -42,7 +42,7 @@ namespace Camera2.Utils {
 				effectInstance = newEffectInstance;
 			}
 
-			effectContainer.Init(effectInstance);
+			effectContainer.Init(effectInstance, effectInstance);
 
 			mainEffectController.SetField("_mainEffectContainer", effectContainer);
 

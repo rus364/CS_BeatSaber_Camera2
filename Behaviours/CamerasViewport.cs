@@ -1,4 +1,4 @@
-﻿using Camera2.HarmonyPatches;
+using Camera2.HarmonyPatches;
 using Camera2.Managers;
 using Camera2.Utils;
 using System;
@@ -122,7 +122,7 @@ namespace Camera2.Behaviours {
 
 		CameraDesktopView GetViewAtPoint(Vector2 point, ref CamAction actionAtPoint) {
 			// This should already be sorted in the correct order
-			foreach(var camScreen in GetComponentsInChildren<CameraDesktopView>(false).Reverse()) {
+			foreach(var camScreen in System.Linq.Enumerable.Reverse(GetComponentsInChildren<CameraDesktopView>(false))) {
 				var d = new Rect(camScreen.rekt.position, camScreen.rekt.rect.size);
 
 				if(d.Contains(point) && (!camScreen.cam.settings.isScreenLocked || UI.SettingsView.cam == camScreen.cam)) {

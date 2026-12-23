@@ -1,4 +1,5 @@
-﻿using HarmonyLib;
+#if LEGACY_IMAGE_EFFECTS
+using HarmonyLib;
 using System.Collections.Generic;
 using UnityEngine;
 using System.Linq;
@@ -38,3 +39,5 @@ namespace Camera2.HarmonyPatches {
 		}
 	}
 }
+
+#endif

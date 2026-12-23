@@ -1,4 +1,5 @@
-﻿//#define FPSCOUNT
+using UnityEngine.Rendering.Universal;
+//#define FPSCOUNT
 
 using Camera2.Configuration;
 using Camera2.HarmonyPatches;
@@ -102,12 +103,14 @@ namespace Camera2.Behaviours {
 		}
 
 		internal void UpdateDepthTextureActive() {
-			if(UCamera != null)
-				UCamera.depthTextureMode = HookSettingsManager.useDepthTexture || settings?.PostProcessing.forceDepthTexture == true ? DepthTextureMode.Depth : DepthTextureMode.None;
+			if (!UCamera) return;
+			bool depth = HookSettingsManager.useDepthTexture || settings?.PostProcessing.forceDepthTexture == true;
+			UCamera.depthTextureMode = depth ? DepthTextureMode.Depth : DepthTextureMode.None;
+			UCamera.GetUniversalAdditionalCameraData().requiresDepthTexture = depth;
 		}
 
 		static readonly HashSet<string> CameraBehavioursToDestroy = new HashSet<string>() { 
-			"AudioListener", "LIV", "MainCamera", "MeshCollider", "TrackedPoseDriver", "DepthTextureController"
+			"AudioListener", "LIV", "MainCamera", "MeshCollider", "DepthTextureController"
 		};
 
 		public void Init(string name, CameraDesktopView presentor = null, bool loadConfig = false, bool rename = false) {
@@ -131,6 +134,11 @@ namespace Camera2.Behaviours {
 			UCamera.tag = "Untagged";
 			UCamera.clearFlags = CameraClearFlags.SolidColor;
 			UCamera.stereoTargetEye = StereoTargetEyeMask.None;
+			// The desktop output must not inherit the headset camera stack.
+			var desktop = UCamera.GetUniversalAdditionalCameraData();
+			desktop.allowXRRendering = false;
+			desktop.renderType = CameraRenderType.Base;
+			desktop.cameraStack?.Clear();
 			UpdateDepthTextureActive();
 
 			transformchain = new TransformChain(transform, UCamera.transform);
@@ -140,8 +148,17 @@ namespace Camera2.Behaviours {
 			foreach(Transform child in camClone.transform)
 				Destroy(child.gameObject);
 
-			foreach(var component in camClone.GetComponents<Behaviour>())
-				if(CameraBehavioursToDestroy.Contains(component.GetType().Name)) DestroyImmediate(component);
+			// Remove dependencies first, and keep other mods' camera controllers intact.
+			foreach (var behaviour in camClone.GetComponents<Behaviour>()) {
+				if (!behaviour) continue;
+				var type = behaviour.GetType();
+				if (type.FullName == "SiraUtil.Tools.FPFC.CameraController" ||
+					CameraBehavioursToDestroy.Contains(type.Name))
+					DestroyImmediate(behaviour);
+			}
+			foreach (var driver in camClone.GetComponents<Behaviour>())
+				if (driver && driver.GetType().Name == "TrackedPoseDriver")
+					DestroyImmediate(driver);
 
 
 			//Cloning post process stuff to make it controlable on a per camera basis
