@@ -1,5 +1,5 @@
 > [!NOTE]
-> **Beat Saber PC 1.47.0 compatibility** is available on the [compat/bs-1.47.0 branch](https://github.com/rus364/CS_BeatSaber_Camera2/tree/compat/bs-1.47.0) of this fork. This port targets the PC rendering pipeline. Camera output still needs verification in VR.
+> **Beat Saber PC 1.47.0 compatibility** is available on the [compat/bs-1.47.0 branch](https://github.com/rus364/CS_BeatSaber_Camera2/tree/compat/bs-1.47.0) of this fork. This port targets the PC rendering pipeline. The desktop view is presented at the end of the frame to keep the overlay out of the headset. Checked in SteamVR with the null driver in Multi Pass and Single Pass Instanced modes. Physical headset and multi-camera testing are still needed.
 
 # Camera2
 

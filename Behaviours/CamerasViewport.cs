@@ -88,8 +88,46 @@ namespace Camera2.Behaviours {
 			DontDestroyOnLoad(gameObject);
 
 			canvas = gameObject.AddComponent<Canvas>();
-			// I know this logs a stupid warning because VR is active, no way to fix that it seems.
+			// In URP the overlay canvas can be composited into the last XR eye.
+			// Keep its layout but present the views only on the desktop backbuffer.
 			canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+			canvas.enabled = false;
+			StartCoroutine(PresentDesktop());
+		}
+
+		private System.Collections.IEnumerator PresentDesktop() {
+			var endOfFrame = new WaitForEndOfFrame();
+			while (true) {
+				yield return endOfFrame;
+				if (!isActiveAndEnabled || !canvas || Screen.width < 1 || Screen.height < 1)
+					continue;
+				var previous = RenderTexture.active;
+				try {
+					for (int i = 0; i < transform.childCount; ++i) {
+						var view = transform.GetChild(i).GetComponent<CameraDesktopView>();
+						if (!view || !view.isActiveAndEnabled || !view.texture)
+							continue;
+						var min = view.rekt.anchorMin;
+						var max = view.rekt.anchorMax;
+						if (min == Vector2.zero && max == Vector2.one) {
+							Graphics.Blit(view.texture, (RenderTexture)null);
+							continue;
+						}
+						Graphics.SetRenderTarget((RenderTexture)null);
+						GL.PushMatrix();
+						try {
+							GL.LoadPixelMatrix(0, Screen.width, Screen.height, 0);
+							var rect = Rect.MinMaxRect(min.x * Screen.width, (1f - max.y) * Screen.height,
+								max.x * Screen.width, (1f - min.y) * Screen.height);
+							Graphics.DrawTexture(rect, view.texture);
+						} finally {
+							GL.PopMatrix();
+						}
+					}
+				} finally {
+					RenderTexture.active = previous;
+				}
+			}
 		}
 
 		public CameraDesktopView AddNewView() {
